@@ -175,7 +175,7 @@ ijkplayer是Bilibili基于ffmpeg开发并开源的轻量级Android/iOS视频播�
     //调用
     tv.danmaku.ijk.media.player.IMediaPlayer#start
 
-这里java层就结束了，进入c底层，其实从加载native底层库开始就进入c底层了
+这里java层就结束了，进入c底层，其实从加载native底层库开始就进入c底层了，可参考[ijkplayer c底层分析](http://bernoulli.iteye.com/blog/2328641)
 
 # 三端一体化，平台化
 
