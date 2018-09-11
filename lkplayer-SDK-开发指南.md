@@ -40,6 +40,28 @@ ijkplayer是Bilibili基于ffmpeg开发并开源的轻量级Android/iOS视频播�
 
 [demo APK 下载](https://raw.githubusercontent.com/leku-studio/lkplayer/master/apk/app-debug.apk)
 
+## 常用方法
+|方法名|描述
+|---|---
+|setVideoPath(String path)| 设置视频路径
+|setVideoURI(Uri uri)| 设置视频URI。（可以是网络视频地址）
+|toggleAspectRatio()| 改变视频缩放状态
+|stopPlayback() | 停止视频播放，并释放资源。
+|setMediaController(IMediaController controller)| 设置媒体控制器。
+|setOnPreparedListener(IMediaPlayer.OnPreparedListener l) | 注册一个回调函数，在视频预处理完成后调用。在视频预处理完成后被调用。此时视频的宽度、高度、宽高比信息已经获取到，此时可调用seekTo让视频从指定位置开始播放
+|setOnCompletionListener(IMediaPlayer.OnCompletionListener l) | 播放完成回调
+|setOnErrorListener(IMediaPlayer.OnErrorListener l)| 播放错误回调
+|setOnInfoListener(IMediaPlayer.OnInfoListenerl) | 事件发生回调
+|getDuration() | 获取总长度
+|getCurrentPosition() | 获取当前播放位置 
+|seekTo(long msec) | 设置播放位置。单位毫秒
+|isPlaying() | 是否正在播放
+|getBufferPercentage() | 获取缓冲百分比
+|start()| 开始
+|pause()| 暂停
+|...| ...
+
+
 # 使用步骤
 **Step1. 在project的build.gradle添加如下代码**
     
