@@ -92,11 +92,90 @@ ijkplayer是Bilibili基于ffmpeg开发并开源的轻量级Android/iOS视频播�
    
   支持缓存，断点续传
 
-# 探究原理
+# 探究播放流程
 
-  **基本原理**
+   ## lkplayer是如何播放视频的
+   lkplayer 每一次播放视频都是通过创建LkMediaplayer，然后赋值到一个接口类上，这里初始化的时候可以挑选解码的类型，我们采用的是硬解的方式，有点解码速度快。
 
-   TODO
+1.初始化LkMediaplayer   
+
+      // init player  加载native底层库
+    
+      IjkMediaPlayer.loadLibrariesOnce(null);
+
+      IjkMediaPlayer .native_setLogLevel(IjkMediaPlayer.IJK_LOG_DEBUG);
+ 
+第一句话是加载三个重要的so文件，从下面几个loadLibrary看出来，是基于FFmpeg、SDL底层实现的。
+
+    public static void loadLibrariesOnce(IjkLibLoader libLoader) {
+        Class var1 = IjkMediaPlayer.class;
+        synchronized(IjkMediaPlayer.class) {
+            if(!mIsLibLoaded) {
+                if(libLoader == null) {
+                    libLoader = sLocalLibLoader;
+                }
+            libLoader.loadLibrary("ijkffmpeg");
+            libLoader.loadLibrary("ijksdl");
+            libLoader.loadLibrary("ijkplayer");
+            mIsLibLoaded = true;
+        }
+    }
+
+
+第二句话调用了一个native方法
+
+    public static native void native_setLogLevel(int var0);
+
+2.开启硬解码
+
+    ijkMediaPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1);
+    IMediaPlayer mMediaPlayer = null;
+    mMediaPlayer = ijkMediaPlayer;
+3.设置uri，可以是rtmp，rtsp，http等，native ffplay代码中会根据该uri匹配不同的流媒体协议，具体参考ffplay。 支持本地和网络视频。
+
+    if (mVideoPath != null){
+        mVideoView.setVideoPath(mVideoPath);
+    } else if (mVideoUri != null) {
+        mVideoView.setVideoURI(mVideoUri);
+    }
+           
+4.分析网络视频源：接着openVideo()
+
+    //先创建播放器 
+    mMediaPlayer = createPlayer(mSettings.getPlayer());
+    
+    //接着是播放器的相关设置诸如:
+    mMediaPlayer.setOnPreparedListener(mPreparedListener);
+    mMediaPlayer.setOnVideoSizeChangedListener(mSizeChangedListener);
+    mMediaPlayer.setOnCompletionListener(mCompletionListener);
+    mMediaPlayer.setOnErrorListener(mErrorListener);
+    mMediaPlayer.setOnInfoListener(mInfoListener);
+    mMediaPlayer.setOnBufferingUpdateListener(mBufferingUpdateListener);
+    ...
+
+5.设置播放源，会调用tv.danmaku.ijk.media.player.setDataSource()
+
+    protected void setDataSource() throws IOException {
+        String scheme = mUri.getScheme();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                mSettings.getUsingMediaDataSource() &&
+                (TextUtils.isEmpty(scheme) || scheme.equalsIgnoreCase("file"))) {
+            IMediaDataSource dataSource = new FileMediaDataSource(new File(mUri.toString()));
+            mMediaPlayer.setDataSource(dataSource, 10 * 1000L);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
+            mMediaPlayer.setDataSource(mAppContext, mUri, 10 * 1000L, mHeaders);
+        } else {
+            mMediaPlayer.setDataSource(mUri.toString(), 10 * 1000L);
+        }
+    }
+
+6.开始播放
+
+    mVideoView.start();
+    //调用
+    tv.danmaku.ijk.media.player.IMediaPlayer#start
+
+这里java层就结束了，进入c底层，其实从加载native底层库开始就进入c底层了
 
 # 三端一体化，平台化
 
